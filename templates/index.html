@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile Card Generator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 400px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #ccc;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            height: 90px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #message {
+            margin-top: 15px;
+            color: red;
+        }
+
+        .profile-card {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #ccc;
+        }
+
+        .profile-card img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-card p {
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>User Profile Card Generator</h2>
+
+        <form id="profileForm">
+            <input type="text" id="name" placeholder="Enter your name" required>
+
+            <textarea id="bio" placeholder="Enter your bio" required></textarea>
+
+            <input type="url" id="image_url"
+                   placeholder="Enter image URL (https://...)" required>
+
+            <button type="submit">Generate Profile</button>
+        </form>
+
+        <p id="message"></p>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById("profileForm");
+        const message = document.getElementById("message");
+        const result = document.getElementById("result");
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            message.textContent = "";
+            result.replaceChildren();
+
+            const profileData = {
+                name: document.getElementById("name").value,
+                bio: document.getElementById("bio").value,
+                image_url: document.getElementById("image_url").value
+            };
+
+            try {
+                const response = await fetch("/profile", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    message.textContent =
+                        "HTTP " + response.status + ": " + data.error;
+                    return;
+                }
+
+                const card = document.createElement("div");
+                card.className = "profile-card";
+
+                const image = document.createElement("img");
+                image.src = data.image_url;
+                image.alt = data.name;
+
+                const heading = document.createElement("h3");
+                heading.textContent = data.name;
+
+                const bioText = document.createElement("p");
+                bioText.textContent = data.bio;
+
+                card.append(image, heading, bioText);
+                result.appendChild(card);
+
+                message.style.color = "green";
+                message.textContent = data.message;
+
+            } catch (error) {
+                message.style.color = "red";
+                message.textContent = "Unable to connect to the server.";
+            }
+        });
+    </script>
+
+</body>
+</html>
+
